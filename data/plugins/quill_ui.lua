@@ -100,8 +100,8 @@ local function get_logo(size)
 end
 
 local function controls_geometry()
-  local d = px(11)
-  local gap = px(8)
+  local d = px(13)
+  local gap = px(9)
   return d, gap
 end
 
@@ -162,13 +162,13 @@ function TitleView:draw_window_controls()
     local ccx, ccy = cx + r, cy + r
     local base = control_color(item)
     if item == self.hovered_item then
-      draw_circle(ccx, ccy, r + px(3), { base[1], base[2], base[3], 70 })
-      draw_circle(ccx, ccy, r, mix(base, { 255, 255, 255, 255 }, 0.3))
+      draw_circle(ccx, ccy, r + px(4), { base[1], base[2], base[3], 60 })
+      draw_circle(ccx, ccy, r + px(2), { base[1], base[2], base[3], 110 })
+      draw_circle(ccx, ccy, r, mix(base, { 255, 255, 255, 255 }, 0.25))
     else
-      draw_circle(ccx, ccy, r + px(1), { base[1], base[2], base[3], 45 })
+      draw_circle(ccx, ccy, r + px(2), { base[1], base[2], base[3], 45 })
       draw_circle(ccx, ccy, r, base)
     end
-    common.draw_text(style.icon_font, P.panel, item.symbol, "center", cx, cy, cw, ch)
   end
 end
 
@@ -219,6 +219,14 @@ function TitleView:draw()
       cx = common.draw_text(style.font, P.dim, "  /  ", nil, cx, ty, 0, fh)
     end
     local title = core.window_title or ""
+    if project_name and project_name ~= "" then
+      -- Pragtical appends " - <project>" to the window title. Skip that part
+      -- because the project name is already drawn in front of the title.
+      local suffix = " - " .. project_name
+      if #title > #suffix and title:sub(-#suffix) == suffix then
+        title = title:sub(1, -#suffix - 1)
+      end
+    end
     if title ~= "" then
       common.draw_text(style.font, P.text, title, nil, cx, ty, 0, fh)
     elseif not project_name then

@@ -293,8 +293,8 @@ local function vim_normal_mode()
     and core.active_view.doc.filename
 end
 
-function core.on_event(type, a, ...)
-  if type == "textinput" and a and #a == 1 and vim_normal_mode() then
+function core.on_event(ev_type, a, ...)
+  if ev_type == "textinput" and a and #a == 1 and vim_normal_mode() then
     local ch = a
     if pending == "" then
       if ch == " " then
@@ -350,14 +350,22 @@ function core.on_event(type, a, ...)
       run_g_r(ch)
       return true
     end
-    return orig_on_event(type, a, ...)
+    return orig_on_event(ev_type, a, ...)
   end
 
-  if type == "keypressed" and pending ~= "" then
-    if a == "escape" then set_pending("") end
+  if ev_type == "keypressed" and pending ~= "" then
+    local is_modifier = type(a) == "string" and (
+      a:match("ctrl$") or a:match("shift$") or a:match("alt$") or a:match("gui$") or a:match("meta$")
+    )
+    if a == "escape" then
+      set_pending("")
+    elseif type(a) == "string" and #a > 1 and a ~= "space" and not is_modifier then
+      -- Backspace, arrows, function keys and similar: drop the pending leader.
+      set_pending("")
+    end
   end
 
-  return orig_on_event(type, a, ...)
+  return orig_on_event(ev_type, a, ...)
 end
 
 -- Direct keymaps -------------------------------------------------------------

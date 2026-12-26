@@ -16,6 +16,7 @@ config.indent_size = 2
 config.tab_close_button = true
 config.always_show_tabs = true
 config.max_visited_files = 50
+config.inline_messages = true
 
 -- Comfort
 config.plugins.trimwhitespace = config.plugins.trimwhitespace or {}
