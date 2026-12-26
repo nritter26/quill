@@ -92,9 +92,10 @@ Matched by eye to your wallpaper. One background is shared by editor and termina
 
 | Role | Hex |
 |---|---|
-| Background | #0B0A2B |
-| Panel | #07061F |
-| Line highlight | #17154A |
+| Background | #090911 |
+| Panel (lighter) | #151522 |
+| Panel (darker) | #06060C |
+| Line highlight | #151522 |
 | Selection | #3A2470 |
 | Text | #E4E6FF |
 | Comment | #8582BC |
@@ -115,16 +116,16 @@ local style = require "core.style"
 local common = require "core.common"
 local function c(h) return { common.color(h) } end
 
-style.background  = c "#0B0A2B"
-style.background2 = c "#07061F"
-style.background3 = c "#17154A"
+style.background  = c "#090911"
+style.background2 = c "#06060C"
+style.background3 = c "#151522"
 style.text = c "#E4E6FF"
 style.caret = c "#2EF2E2"
 style.accent = c "#2EF2E2"
 style.dim = c "#8582BC"
-style.divider = c "#17154A"
+style.divider = c "#151522"
 style.selection = c "#3A2470"
-style.line_highlight = c "#17154A"
+style.line_highlight = c "#151522"
 style.line_number = c "#4E4A8A"
 style.line_number2 = c "#E4E6FF"
 
@@ -191,7 +192,7 @@ Dark theme only. macOS Finder layout, using the Taipei Neon colours (section 6).
 | Top bar | back and forward, current path, project name, window controls |
 | List view | rows with name, size, type and modified columns, plus a tab/buffer strip |
 | Status bar | language, cursor position, LSP state, encoding, line count |
-| Look | dark base `#0B0A2B`, neon accents, rounded panels, thin glow lines, soft glow edges |
+| Look | dark base `#090911`, neon accents, rounded panels, thin glow lines, soft glow edges |
 | Logo | app icon and window icon from `assets/logo.png`, window title `Quill` |
 
 Glow, gradients and fake glass are done in Lua with `renderer2d`. Real blur or a custom window frame needs C changes and comes later only if wanted.

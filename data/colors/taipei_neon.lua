@@ -3,22 +3,22 @@ local common = require "core.common"
 
 local function c(h) return { common.color(h) } end
 
-style.background  = c "#0B0A2B"
-style.background2 = c "#07061F"
-style.background3 = c "#17154A"
+style.background  = c "#090911"
+style.background2 = c "#06060C"
+style.background3 = c "#151522"
 style.text        = c "#E4E6FF"
 style.caret       = c "#2EF2E2"
 style.accent      = c "#2EF2E2"
 style.dim         = c "#8582BC"
-style.divider     = c "#17154A"
+style.divider     = c "#151522"
 style.selection   = c "#3A2470"
-style.line_highlight = c "#17154A"
+style.line_highlight = c "#151522"
 style.line_number = c "#4E4A8A"
 style.line_number2 = c "#E4E6FF"
 
 style.scrollbar       = c "#3A2470"
 style.scrollbar2      = c "#FF4FA3"
-style.scrollbar_track = c "#07061F"
+style.scrollbar_track = c "#06060C"
 
 style.good     = c "#4DF59B"
 style.warn     = c "#FF9A52"
@@ -27,13 +27,13 @@ style.modified = c "#2EF2E2"
 
 style.nagbar      = c "#FF4FA3"
 style.nagbar_text = c "#E4E6FF"
-style.nagbar_dim  = { common.color "rgba(11, 10, 43, 0.60)" }
+style.nagbar_dim  = { common.color "rgba(9, 9, 17, 0.60)" }
 
 style.drag_overlay     = { common.color "rgba(46, 242, 226, 0.12)" }
 style.drag_overlay_tab = c "#FF4FA3"
 
 style.search_selection      = c "#C58BFF"
-style.search_selection_text = c "#0B0A2B"
+style.search_selection_text = c "#090911"
 
 style.diff_delete            = c "#FF5563"
 style.diff_insert            = c "#4DF59B"

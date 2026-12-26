@@ -16,11 +16,11 @@ local TreeView = require "plugins.treeview"
 local function C(hex) return { common.color(hex) } end
 
 local P = {
-  background = C "#0B0A2B",
-  panel      = C "#07061F",
-  panel_hi   = C "#0E0C36",
-  row        = C "#18154D",
-  line       = C "#17154A",
+  background = C "#090911",
+  panel      = C "#06060C",
+  panel_hi   = C "#151522",
+  row        = C "#1C1C2B",
+  line       = C "#151522",
   text       = C "#E4E6FF",
   dim        = C "#8582BC",
   cyan       = C "#2EF2E2",

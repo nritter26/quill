@@ -18,7 +18,7 @@ local ALPHABET = "asdfghjklqwertyuiopzxcvbnm"
 local function C(hex) return { common.color(hex) } end
 local COLORS = {
   badge = C "#FF4FA3",
-  badge_text = C "#0B0A2B",
+  badge_text = C "#090911",
   glow = C "rgba(46, 242, 226, 0.35)",
   match = C "rgba(46, 242, 226, 0.18)",
 }
