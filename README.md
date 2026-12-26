@@ -11,6 +11,7 @@ ships its own theme, plugins, defaults and UI. Git stays in the terminal.
 
 - **Theme:** Taipei Neon, a dark neon theme.
 - **UI:** Finder-like dark window bar, tabs, sidebar and status bar.
+- **Fonts:** OpenAI Sans for the UI and JetBrains Mono for code.
 - **Languages:** highlighting, LSP servers and formatters for Python, Go, Zig,
   C, Rust, JS/TS, Bash, PostgreSQL SQL, YAML, TOML, Dockerfile, .env and Lua.
 - **Keys:** Kickstart-style leader keys on Space, LSP `g` prefix keys, split
