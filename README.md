@@ -5,7 +5,7 @@ A light, mouse-friendly backend editor with Kickstart-style Neovim keys.
 Quill is a fork of [Pragtical](https://github.com/pragtical/pragtical). It
 ships its own theme, plugins, defaults and UI. Git stays in the terminal.
 
-![Quill logo](assets/logo.png)
+<img src="assets/logo.png" alt="Quill logo" width="220" height="220">
 
 ## What is in Quill
 
