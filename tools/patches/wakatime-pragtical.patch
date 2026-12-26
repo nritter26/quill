@@ -1,0 +1,63 @@
+--- a/data/plugins/wakatime.lua
++++ b/data/plugins/wakatime.lua
+@@ -360,9 +360,9 @@
+   return res
+ end
+ 
+--- 2. Hook debounced text edits
+-local orig_on_text_change = DocView.on_text_change
+-function DocView:on_text_change(type)
++-- 2. Hook debounced text edits (Pragtical fires this on Doc, not DocView)
++local orig_on_text_change = Doc.on_text_change
++function Doc:on_text_change(type)
+   if orig_on_text_change then
+     orig_on_text_change(self, type)
+   end
+@@ -371,13 +371,13 @@
+     return
+   end
+   state.last_edit_check = now
+-  send_heartbeat(self.doc, false)
++  send_heartbeat(self, false)
+ end
+ 
+ -- 3. Hook active document changes & throttled status refresh
+ local orig_step = core.step
+-function core.step()
+-  local did_redraw = orig_step()
++function core.step(...)
++  local did_redraw = orig_step(...)
+   if not state.shutting_down then
+     local av = core.active_view
+     if av and av.doc then
+@@ -392,25 +392,23 @@
+ end
+ 
+ local orig_quit = core.quit
+-function core.quit(force)
++function core.quit(force, exit_code)
+   state.shutting_down = true
+   if orig_quit then
+-    return orig_quit(force)
++    return orig_quit(force, exit_code)
+   end
+ end
+ 
+ -- 4. Status bar item
+ core.status_view:add_item({
+   name = "wakatime:today",
+-  alignment = StatusView.RIGHT,
+-  position = -1,
++  alignment = StatusView.Item.RIGHT,
+   get_item = function()
+     if not (config.plugins.wakatime.enabled and config.plugins.wakatime.show_in_status) then
+       return {}
+     end
+-    return { style.text, state.today_text }
+-  end,
+-  command = "wakatime:refresh-today",
++    return { style.dim, style.font, state.today_text }
++  end
+ })
+ 
+ -- 5. Commands

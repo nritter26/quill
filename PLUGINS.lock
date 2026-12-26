@@ -1,0 +1,12 @@
+# Bundled plugin sources. Format: <github repo> <commit>
+# Refresh with: tools/update_plugins.sh        (use pinned commits)
+#               tools/update_plugins.sh --bump (latest commits, rewrites this file)
+pragtical/plugins 174dbeecd56588f820ce6dc5ad0d1b7e05dede99
+pragtical/lsp d0901983ed9b40dfaa5e84cd4f8a1103f3111635
+pragtical/lintplus de1e9f015431c6e95ef4f8d0bb3ca85e0f4114e4
+pragtical/formatter 561cb7437b4bfda09b4d39edd29207dfdd594445
+pragtical/lsp-servers edbc8cb7586139c335155f9ab4ce371f7a140c37
+mini-lite/vim 444c0155a1827cd3af086dc2209164eec2bfb90e
+vqns/lite-xl-snippets 87248a23c8ceb2507f46b3ca3689b32d35c9c709
+Akshatoff/lite-xl-wakatime 0a3f6dff22e20dd6765aa3a41d5ef2a09875e65c
+FilBot3/lite-xl-language-containerfile ae4eddc3f3fa1a0db56344b3b6db0ec0f2283880
