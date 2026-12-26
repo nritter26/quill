@@ -23,3 +23,6 @@ Pragtical*
 
 !resources/windows/*.diff
 !resources/windows/*.exe.manifest.in
+
+!pragtical-ide-spec.md
+!assets/
