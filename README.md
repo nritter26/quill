@@ -1,85 +1,75 @@
-# Pragtical
+# Quill
 
-The practical and pragmatic code editor.
+A light, mouse-friendly backend editor with Kickstart-style Neovim keys.
 
-[website] | [documentation] | [download]
+Quill is a fork of [Pragtical](https://github.com/pragtical/pragtical). It
+ships its own theme, plugins, defaults and UI. Git stays in the terminal.
 
-[![Build Rolling]](https://github.com/pragtical/pragtical/actions/workflows/rolling.yml)
-[![Discord]](https://discord.gg/8V2yJtn3Fc)
+![Quill logo](assets/logo.png)
 
-![screenshot](https://pragtical.github.io/assets/img/editor.png)
+## What is in Quill
 
-## Download
+- **Theme:** Taipei Neon, a dark neon theme.
+- **UI:** Finder-like dark window bar, tabs, sidebar and status bar.
+- **Languages:** highlighting, LSP servers and formatters for Python, Go, Zig,
+  C, Rust, JS/TS, Bash, PostgreSQL SQL, YAML, TOML, Dockerfile, .env and Lua.
+- **Keys:** Kickstart-style leader keys on Space, LSP `g` prefix keys, split
+  focus keys and completion keys.
+- **Flash:** press `s` in normal mode, type a query, press Enter, then a label
+  to jump.
+- **Time tracking:** WakaTime plugin, patched for Pragtical.
+- **Fonts and icons:** bundled plugins for icons, indent guides, bracket match
+  and color preview.
 
-* **[Get Pragtical]** — Download Pre-built releases for Windows, Linux and Mac OS.
-* **[Get Plugins]** — Add additional functionality.
-* **[Get Color Themes]** — Additional color themes (bundled with all releases
-of Pragtical by default).
+No Git UI is included.
 
-A list of changes is registered on the [changelog] file. Please refer to our
-[website] for the user and developer [documentation], including more detailed
-[build] instructions.
+## Build
 
-## Quick Build Guide
+Quill builds with Meson and Ninja. See [docs/quill-build.md](docs/quill-build.md)
+for Ubuntu and NixOS steps.
 
-1. Clone this repository
-
-```sh
-git clone https://github.com/pragtical/pragtical
-```
-
-2. Setup and compile the project
-
-```sh
-meson setup --wrap-mode=forcefallback -Dportable=true build
-meson compile -C build
-```
-
-> [!NOTE]
-> We set `--wrap-mode` to forcefallback to download and build all the dependencies
-> which will take longer. If you have all dependencies installed on your system
-> you can skip this flag. Also notice we set the `portable` flag to true, this
-> way the install process will generate a directory structure that is easily
-> relocatable.
-
-3. Install and profit!
+Quick start:
 
 ```sh
-meson install -C build --destdir ../pragtical
+meson setup build --wrap-mode=default -Dbuildtype=release
+ninja -C build
+ninja -C build install
 ```
 
-You will now see a new directory called `pragtical` that will contain the
-executable and all the necessary files to run the editor. Feel free to move or
-rename this directory however you wish.
+Check the build:
 
-For more detailed instructions visit: https://pragtical.dev/docs/setup/building
+```sh
+pragtical --version
+```
 
-## Contributing
+The output ends in `-jit`, for example `3.16.0-jit`.
 
-Pull requests to improve or modify the editor itself are welcome.
+## Backend tools
 
-Additional functionality can be added through a plugin by sending a
-pull request to the [plugins repository]. If you think the functionality should
-be added to the core editor open an issue so we can discuss it.
+Language servers, formatters and linters come from `PATH`. See
+[docs/quill-tools.md](docs/quill-tools.md) for install commands.
+
+## Spec and plan
+
+The spec, key map, palette and phase plan are in
+[pragtical-ide-spec.md](pragtical-ide-spec.md).
+
+## Bundled plugins
+
+Third-party plugins are pinned in [PLUGINS.lock](PLUGINS.lock). Refresh them
+with:
+
+```sh
+tools/update_plugins.sh          # use pinned commits
+tools/update_plugins.sh --bump   # newest commits, rewrites the lock file
+```
+
+Local patches live in `tools/patches/`.
 
 ## Licenses
 
-This project is free software; you can redistribute it and/or modify it under
-the terms of the MIT license. See [LICENSE] for details.
+Quill is free software; you can redistribute it and/or modify it under the
+terms of the MIT license. See [LICENSE](LICENSE) for details.
 
-See the [licenses] directory for details on licenses used by the required dependencies.
-
-
-[Build Rolling]:      https://github.com/pragtical/pragtical/actions/workflows/rolling.yml/badge.svg
-[Discord]:            https://discord.com/api/guilds/1285023036071743542/widget.png?style=shield
-[website]:            https://pragtical.dev
-[documentation]:      https://pragtical.dev/docs/intro
-[download]:           https://github.com/pragtical/pragtical/releases
-[build]:              https://pragtical.dev/docs/setup/building
-[Get Pragtical]:      https://github.com/pragtical/pragtical/releases
-[Get Plugins]:        https://github.com/pragtical/plugins
-[Get Color Themes]:   https://github.com/pragtical/colors
-[plugins repository]: https://github.com/pragtical/plugins
-[changelog]:          changelog.md
-[LICENSE]:            LICENSE
-[licenses]:           licenses/licenses.md
+See the [licenses](licenses/licenses.md) directory for details on licenses used
+by the required dependencies.
