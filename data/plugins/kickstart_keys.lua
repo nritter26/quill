@@ -281,6 +281,12 @@ end
 local orig_on_event = core.on_event
 local pending = "" -- "", "L", "Ls", "Lt", "g", "gr"
 
+local function set_pending(v)
+  pending = v
+  core.quill = core.quill or {}
+  core.quill.key_pending = v
+end
+
 local function vim_normal_mode()
   return vim and vim.mode == "normal"
     and core.active_view and core.active_view.doc
@@ -292,55 +298,55 @@ function core.on_event(type, a, ...)
     local ch = a
     if pending == "" then
       if ch == " " then
-        pending = "L"
+        set_pending("L")
         show_pending("LEADER")
         return true
       elseif ch == "g" then
-        pending = "g"
+        set_pending("g")
         return true
       end
     elseif pending == "L" then
       if ch == "s" then
-        pending = "Ls"
+        set_pending("Ls")
         show_pending("LEADER s")
         return true
       elseif ch == "t" then
-        pending = "Lt"
+        set_pending("Lt")
         show_pending("LEADER t")
         return true
       end
-      pending = ""
+      set_pending("")
       run_leader(ch)
       return true
     elseif pending == "Ls" then
-      pending = ""
+      set_pending("")
       run_leader_s(ch)
       return true
     elseif pending == "Lt" then
-      pending = ""
+      set_pending("")
       if ch == "h" then run("quill:inlay-hints") end
       return true
     elseif pending == "g" then
       if ch == "r" then
-        pending = "gr"
+        set_pending("gr")
         show_pending("g r")
         return true
       elseif ch == "O" then
-        pending = ""
+        set_pending("")
         run("lsp:view-document-symbols")
         return true
       elseif ch == "W" then
-        pending = ""
+        set_pending("")
         run("lsp:find-workspace-symbol")
         return true
       end
-      pending = ""
+      set_pending("")
       -- Not a Quill mapping: replay both keys to the Vim plugin.
       orig_on_event("textinput", "g", ...)
       orig_on_event("textinput", ch, ...)
       return true
     elseif pending == "gr" then
-      pending = ""
+      set_pending("")
       run_g_r(ch)
       return true
     end
@@ -348,7 +354,7 @@ function core.on_event(type, a, ...)
   end
 
   if type == "keypressed" and pending ~= "" then
-    if a == "escape" then pending = "" end
+    if a == "escape" then set_pending("") end
   end
 
   return orig_on_event(type, a, ...)
