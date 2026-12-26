@@ -3058,8 +3058,12 @@ if autocomplete.add_icon then
   }
 
   -- We add the font here to let it automatically scale by the scale plugin
+  local lsp_symbols_font = USERDIR .. "/plugins/lsp/fonts/symbols.ttf"
+  if not system.get_file_info(lsp_symbols_font) then
+    lsp_symbols_font = DATADIR .. "/plugins/lsp/fonts/symbols.ttf"
+  end
   style.syntax_fonts["lsp_symbols"] = renderer.font.load(
-    USERDIR .. "/plugins/lsp/fonts/symbols.ttf",
+    lsp_symbols_font,
     15 * SCALE
   )
 

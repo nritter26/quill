@@ -1,0 +1,15 @@
+--- a/data/plugins/nerdicons.lua
++++ b/data/plugins/nerdicons.lua
+@@ -55,7 +55,11 @@
+   }
+ }, config.plugins.nerdicons)
+ 
+-local icon_font = renderer.font.load(nerdfonts_symbols.path, 18.5 * SCALE)
++local icon_font_path = nerdfonts_symbols.path
++if not system.get_file_info(icon_font_path) then
++  icon_font_path = DATADIR .. "/libraries/font_symbols_nerdfont_mono_regular/SymbolsNerdFontMono-Regular.ttf"
++end
++local icon_font = renderer.font.load(icon_font_path, 18.5 * SCALE)
+ local map = nerdfonts_symbols.utf8
+ local chevron_width = icon_font:get_width(map["oct-chevron_down"])
+ local previous_scale = SCALE

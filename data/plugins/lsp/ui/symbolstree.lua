@@ -87,9 +87,13 @@ function SymbolsTree:new()
 
   self.tree = TreeList(self)
   self.tree.border.width = 0
+  local symbols_font_path = USERDIR .. "/plugins/lsp/fonts/symbols.ttf"
+  if not system.get_file_info(symbols_font_path) then
+    symbols_font_path = DATADIR .. "/plugins/lsp/fonts/symbols.ttf"
+  end
   self.tree:set_icon_font(
     renderer.font.load(
-      USERDIR .. "/plugins/lsp/fonts/symbols.ttf",
+      symbols_font_path,
       style.icon_font:get_size()
     )
   )

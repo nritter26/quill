@@ -19,7 +19,8 @@ copy_plugin() {
     pragtical/lsp)
       rm -rf "$ROOT/data/plugins/lsp"
       cp -r "$src" "$ROOT/data/plugins/lsp"
-      rm -rf "$ROOT/data/plugins/lsp/.git" "$ROOT/data/plugins/lsp/screenshots" "$ROOT/data/plugins/lsp/fonts"
+      rm -rf "$ROOT/data/plugins/lsp/.git" "$ROOT/data/plugins/lsp/screenshots"
+      patch -s -p1 -d "$ROOT" < "$ROOT/tools/patches/lsp-font-path.patch"
       ;;
     pragtical/lintplus)
       rm -rf "$ROOT/data/plugins/lintplus"
@@ -42,6 +43,9 @@ copy_plugin() {
           cp -r "$src/plugins/$n" "$ROOT/data/plugins/$n"
         fi
       done
+      cp "$src/plugins/font_symbols_nerdfont_mono_regular.lua" "$ROOT/data/libraries/"
+      sed -i 's/\r$//' "$ROOT/data/plugins/nerdicons.lua"
+      patch -s -p1 -d "$ROOT" < "$ROOT/tools/patches/nerdicons-font-path.patch"
       ;;
     pragtical/lsp-servers)
       cp "$src/libraries/"*.lua "$ROOT/data/libraries/"
@@ -52,6 +56,10 @@ copy_plugin() {
     mini-lite/vim)
       mkdir -p "$ROOT/data/plugins/vim"
       cp "$src/init.lua" "$ROOT/data/plugins/vim/init.lua"
+      ;;
+    mini-lite/command-line)
+      mkdir -p "$ROOT/data/plugins/command-line"
+      cp "$src/init.lua" "$ROOT/data/plugins/command-line/init.lua"
       ;;
     vqns/lite-xl-snippets)
       cp "$src/snippets.lua" "$src/lsp_snippets.lua" "$ROOT/data/plugins/"
@@ -70,9 +78,11 @@ copy_plugin() {
   esac
 }
 
-while read -r repo commit; do
-  [ -z "${repo:-}" ] && continue
-  case "$repo" in \#*) continue ;; esac
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in
+    ''|\#*) echo "$line"; continue ;;
+  esac
+  read -r repo commit <<< "$line"
   name="$(echo "$repo" | tr '/' '_')"
   dir="$SRC/$name"
   if [ ! -d "$dir/.git" ]; then

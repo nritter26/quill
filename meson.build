@@ -515,7 +515,7 @@ install_subdir(
 
 fs = import('fs')
 
-data_dirs = ['fonts', 'plugins', 'colors', 'widget']
+data_dirs = ['fonts', 'plugins', 'colors', 'widget', 'icons', 'libraries']
 if lua_compat_needed
     data_dirs += ['compat']
 endif

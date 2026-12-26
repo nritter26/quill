@@ -1,0 +1,33 @@
+--- a/data/plugins/lsp/init.lua
++++ b/data/plugins/lsp/init.lua
+@@ -3058,8 +3058,12 @@
+   }
+ 
+   -- We add the font here to let it automatically scale by the scale plugin
++  local lsp_symbols_font = USERDIR .. "/plugins/lsp/fonts/symbols.ttf"
++  if not system.get_file_info(lsp_symbols_font) then
++    lsp_symbols_font = DATADIR .. "/plugins/lsp/fonts/symbols.ttf"
++  end
+   style.syntax_fonts["lsp_symbols"] = renderer.font.load(
+-    USERDIR .. "/plugins/lsp/fonts/symbols.ttf",
++    lsp_symbols_font,
+     15 * SCALE
+   )
+ 
+--- a/data/plugins/lsp/ui/symbolstree.lua
++++ b/data/plugins/lsp/ui/symbolstree.lua
+@@ -87,9 +87,13 @@
+ 
+   self.tree = TreeList(self)
+   self.tree.border.width = 0
++  local symbols_font_path = USERDIR .. "/plugins/lsp/fonts/symbols.ttf"
++  if not system.get_file_info(symbols_font_path) then
++    symbols_font_path = DATADIR .. "/plugins/lsp/fonts/symbols.ttf"
++  end
+   self.tree:set_icon_font(
+     renderer.font.load(
+-      USERDIR .. "/plugins/lsp/fonts/symbols.ttf",
++      symbols_font_path,
+       style.icon_font:get_size()
+     )
+   )
