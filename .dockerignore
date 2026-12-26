@@ -1,0 +1,11 @@
+.git
+.build*/
+build*/
+subprojects/*
+!subprojects/*.wrap
+!subprojects/packagefiles/
+!subprojects/packagefiles/**
+subprojects/.wraplock
+.env
+error.txt
+*.log
