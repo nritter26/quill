@@ -79,4 +79,13 @@ nix-shell -p gopls zls clang-tools rust-analyzer pyright ruff \
   hadolint yamllint go gotools rustfmt shfmt prettier taplo
 ```
 
-NixOS commands are not yet tested in this repo.
+On NixOS, add the tools to `environment.systemPackages` in your configuration, for example:
+
+```nix
+environment.systemPackages = with pkgs; [
+  gopls zls clang-tools rust-analyzer pyright ruff
+  nodejs typescript-language-server bash-language-server yaml-language-server
+  lua-language-server stylua sql-formatter golangci-lint shellcheck sqlfluff
+  hadolint yamllint go gotools rustfmt shfmt prettier taplo
+];
+```

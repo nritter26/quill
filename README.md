@@ -1,4 +1,79 @@
-The output ends in `-jit`, for example `3.16.0-jit`.
+<p align="center">
+  <img src="assets/logo.png" alt="Quill logo" width="180">
+</p>
+
+# Quill
+
+Quill is a light, mouse-friendly code editor for Linux. It is a fork of
+[Pragtical](https://pragtical.dev) with its own plugins, colours and defaults.
+
+- Taipei Neon theme and a dark, neon, Finder-style layout
+- Kickstart-style keys with `Space` as leader
+- Bundled LSP, formatters, lintplus, snippets, flash jump and language support
+- Git stays in the terminal
+
+See [pragtical-ide-spec.md](pragtical-ide-spec.md) for the full spec and plan.
+
+## Install on Ubuntu
+
+Ubuntu 26.04 or newer. This downloads the source archive, builds Quill and
+installs it without cloning the repository:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nritter26/quill/master/tools/install-ubuntu.sh | bash
+quill file.txt
+```
+
+The script installs the build packages with `apt-get` when needed, then installs
+Quill to `~/.local/quill` with the `quill` command in `~/.local/bin`, plus a
+desktop entry and icon. Add `~/.local/bin` to `PATH` if it is not there already.
+
+Options:
+
+- `--no-deps` skips the `apt-get` step.
+- `QUILL_PREFIX`, `QUILL_BIN_DIR`, `QUILL_REF` and `QUILL_TARBALL_URL` override
+  the defaults.
+
+Quill keeps user settings in `~/.config/pragtical`.
+
+## Install on NixOS
+
+Add Quill to your flake configuration:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    quill.url = "github:nritter26/quill";
+  };
+
+  outputs = { self, nixpkgs, quill, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        quill.nixosModules.default
+        { programs.quill.enable = true; }
+      ];
+    };
+  };
+}
+```
+
+Then run `sudo nixos-rebuild switch`. This installs `quill` and its desktop
+entry and icon.
+
+You can also add the package without the module:
+
+```nix
+environment.systemPackages = [ inputs.quill.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+```
+
+Or try it without a system install:
+
+```sh
+nix run github:nritter26/quill -- file.txt
+nix profile install github:nritter26/quill
+```
 
 ## Run from the container image (GHCR)
 
@@ -6,7 +81,8 @@ Every push to `master` builds the `Dockerfile` with GitHub Actions and publishes
 `ghcr.io/nritter26/quill:latest` (plus a commit tag). CI uses the built-in
 `GITHUB_TOKEN`, so no personal token is needed for CI publishing.
 
-Install a `quill` command from this repository (Docker must be installed):
+Install a `quill` command that runs the container image (Docker must be
+installed):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/nritter26/quill/master/tools/install-container.sh | bash
@@ -18,16 +94,16 @@ Or run the image directly:
 ```sh
 docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp/quill-home \
   -e DISPLAY="$DISPLAY" -e XAUTHORITY=/tmp/xauth \
-  -v /tmp/.X11-unix:/tmp/.X11-unix:ro -v "$XAUTHORITY:/tmp/xauth:ro" \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
+  -v "${XAUTHORITY:-$HOME/.Xauthority}:/tmp/xauth:ro" \
   -v "$HOME/.config/pragtical:/tmp/quill-home/.config/pragtical" \
   -v "$PWD:/workspace" -w /workspace \
   ghcr.io/nritter26/quill:latest file.txt
 ```
 
-The CI workflow publishes the image on every push to `master`. To pull the image,
-you may need to log in first with `docker login ghcr.io`. Otherwise, open the
-package in GitHub (Packages -> `quill` -> Package settings) and set the
-visibility to public.
+The image is public. If your Docker client is logged in to an account without
+access, run `docker login ghcr.io`, or open the package in GitHub
+(Packages -> `quill` -> Package settings) and set the visibility to public.
 
 To build the image locally from a clone:
 
@@ -44,9 +120,10 @@ cp .env.example .env    # set GHCR_TOKEN in .env
 tools/publish-ghcr.sh
 ```
 
-Note on GitHub tokens: local publishing needs a token with `write:packages`.
-Put it in `.env` (about `.env.example`). CI publishing does not need a personal
-token; it uses the repository `GITHUB_TOKEN`.
+## Build from source
+
+See [docs/quill-build.md](docs/quill-build.md) for Ubuntu, NixOS shell and
+dependency notes.
 
 ## Backend tools
 

@@ -2,12 +2,21 @@
 
 Quill is a fork of Pragtical. Build it with Meson and Ninja.
 
+## Install without a clone
+
+For normal use, do not build manually:
+
+- Ubuntu: run `tools/install-ubuntu.sh` (see the README for the one-liner).
+- NixOS: use the flake input and `programs.quill.enable` (see the README).
+
+The notes below are for development builds.
+
 ## Ubuntu
 
-Install the build tools and development packages:
+Install the build tools and development packages (Ubuntu 26.04 or newer):
 
 ```
-sudo apt install build-essential meson ninja-build pkg-config git cmake \
+sudo apt install build-essential meson ninja-build pkg-config git cmake curl \
   libsdl3-dev libsdl3-image-dev libfreetype-dev libharfbuzz-dev libpng-dev \
   libpcre2-dev libuchardet-dev libsqlite3-dev
 ```
@@ -24,24 +33,23 @@ The install prefix defaults to `/usr/local`. Use `--prefix "$HOME/.local/quill"`
 to install in your home folder.
 
 The `--wrap-mode=default` flag lets Meson use system libraries first and
-download a bundled copy only when a library is missing.
+download a bundled copy only when a library is missing. `git` is needed for the
+bundled wraps.
 
 ## NixOS
 
-A NixOS shell needs the same tools and libraries. Example:
+The repository has a `flake.nix` with a package and a NixOS module. Build or run
+it directly:
 
 ```
-nix-shell -p gcc gnumake cmake meson ninja pkg-config git \
-  sdl3 sdl3-image freetype harfbuzz libpng pcre2 uchardet sqlite
+nix build github:nritter26/quill
+./result/bin/quill --version
+nix run github:nritter26/quill -- file.txt
 ```
 
-```
-meson setup build --wrap-mode=default -Dbuildtype=release
-ninja -C build
-ninja -C build install --destdir $PWD/out
-```
-
-NixOS notes are not yet tested in this repo.
+The package uses system libraries from nixpkgs and disables the optional network
+API, REPL history, plugin manager and extra language/colour wraps so the build
+stays offline.
 
 ## Build without root (used for the first build)
 
@@ -77,4 +85,4 @@ bin/pragtical --version
 ```
 
 Expected output: a version string ending in `-jit`, for example
-`3.16.0-jit`.
+`3.16.0-jit`. Installed builds also provide a `quill` symlink.
