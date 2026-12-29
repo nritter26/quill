@@ -47,6 +47,16 @@ bool renbackend_available(const RenBackend *backend) {
   return true;
 }
 
+void renbackend_prepare_window(void) {
+  const char *requested = SDL_getenv("PRAGTICAL_RENDERER");
+  if (requested && requested[0] != '\0')
+    return;
+  if (SDL_strcmp(renbackend_default_name(), "surface") == 0 &&
+      video_driver_is_wayland()) {
+    renbackend_select("sdlrenderer");
+  }
+}
+
 const RenBackend *renbackend_current(void) {
   if (!current_backend) {
     const char *requested = SDL_getenv("PRAGTICAL_RENDERER");

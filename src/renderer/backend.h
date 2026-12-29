@@ -49,5 +49,6 @@ const RenBackend *renbackend_current(void);
 const char *renbackend_default_name(void);
 bool renbackend_select(const char *name);
 bool renbackend_available(const RenBackend *backend);
+void renbackend_prepare_window(void);
 
 #endif

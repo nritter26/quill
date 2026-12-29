@@ -8,6 +8,7 @@ RenWindow* renwin_create(SDL_Window *win) {
   assert(win);
   RenWindow* window_renderer = SDL_calloc(1, sizeof(RenWindow));
 
+  renbackend_prepare_window();
   rencache_init(&window_renderer->cache);
   window_renderer->window = win;
   window_renderer->cache.target = window_renderer;
