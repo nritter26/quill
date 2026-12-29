@@ -41,6 +41,7 @@ DEPS=(
   ca-certificates
   cmake
   curl
+  git
   meson
   ninja-build
   pkg-config
