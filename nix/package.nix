@@ -1,5 +1,6 @@
 { lib
 , stdenv
+, fetchzip
 , meson
 , ninja
 , pkg-config
@@ -27,6 +28,17 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config
   ];
 
+  widgets = fetchzip {
+    url = "https://github.com/pragtical/widget/archive/4dd9aa22b4e5106b0dd0fe29155299af4958ecf9.tar.gz";
+    hash = "sha256-D+A807W79ijueWWGhY5abmCfe5OUgaIifFQVZ2ksjHs=";
+  };
+
+  postPatch = ''
+    mkdir -p subprojects/widget
+    cp -r ${finalAttrs.widgets}/. subprojects/widget/
+    cp subprojects/packagefiles/widget/meson.build subprojects/packagefiles/widget/meson_options.txt subprojects/widget/
+  '';
+
   buildInputs = [
     luajit
     sdl3
@@ -47,6 +59,7 @@ stdenv.mkDerivation (finalAttrs: {
     "-Dextra_colors=false"
     "-Dextra_languages=false"
     "-Dppm=false"
+    "-Drepl_history=false"
   ];
 
   meta = {
