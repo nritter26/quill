@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/icons/quill.png" alt="Quill logo" width="180">
+  <img src="docs/Quill.png" alt="Quill logo" width="420">
 </p>
 
 # Quill
@@ -7,9 +7,12 @@
 Quill is a light, mouse-friendly code editor for Linux. It is a fork of
 [Pragtical](https://pragtical.dev) with its own plugins, colours and defaults.
 
-- Taipei Neon theme and a dark, neon, Finder-style layout
+- VS Code Dark+-style dark UI with a Taipei Neon syntax palette
+- Native system title bar, flat tabs, sidebar and blue status bar
+- JetBrains Mono Nerd Font and Papirus file icons
 - Kickstart-style keys with `Space` as leader
 - Bundled LSP, formatters, lintplus, snippets, flash jump and language support
+- X11 and Wayland support
 - Git stays in the terminal
 
 See [pragtical-ide-spec.md](pragtical-ide-spec.md) for the full spec and plan.
@@ -89,7 +92,10 @@ curl -fsSL https://raw.githubusercontent.com/nritter26/quill/master/tools/instal
 quill file.txt
 ```
 
-Or run the image directly:
+The launcher forwards X11 or Wayland sockets and mounts your Quill config
+directory into the container.
+
+Or run the image directly (X11 example):
 
 ```sh
 docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp/quill-home \
