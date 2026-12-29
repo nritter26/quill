@@ -317,7 +317,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
   }
 #endif
 
-  SDL_SetAppMetadata("Pragtical", PRAGTICAL_PROJECT_VERSION_STR, "dev.pragtical.Pragtical");
+  SDL_SetAppMetadata("Quill", PRAGTICAL_PROJECT_VERSION_STR, "dev.nritter26.Quill");
   if (!SDL_Init(SDL_INIT_EVENTS)) {
     fprintf(stderr, "Error initializing sdl: %s", SDL_GetError());
     return SDL_APP_FAILURE;

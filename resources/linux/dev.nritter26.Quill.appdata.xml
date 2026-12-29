@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>dev.nritter26.Quill</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Quill</name>
+  <summary>Light code editor with a dark neon Finder-style UI</summary>
+  <launchable type="desktop-id">dev.nritter26.Quill.desktop</launchable>
+  <description>
+    <p>
+      Quill is a code editor built on Pragtical. It ships the Taipei Neon
+      theme, a dark Finder-style layout and Kickstart-style key mappings.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/nritter26/quill</url>
+  <provides>
+    <binary>quill</binary>
+  </provides>
+  <releases>
+    <release version="3.16.0" date="2026-11-24" />
+  </releases>
+  <content_rating type="oars-1.0" />
+</component>

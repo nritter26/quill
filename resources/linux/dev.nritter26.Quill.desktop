@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Quill
+Comment=Light, mouse-friendly code editor with Kickstart-style keys
+Exec=quill %F
+Icon=quill
+Terminal=false
+StartupNotify=true
+StartupWMClass=dev.nritter26.Quill
+Categories=Development;IDE;TextEditor;
+MimeType=text/plain;inode/directory;

@@ -479,15 +479,18 @@ elif get_option('bundle') and host_machine.system() == 'darwin'
     )
 else
     if host_machine.system() == 'linux'
-        install_data('resources/icons/logo.svg',
-            install_dir : 'share/icons/hicolor/scalable/apps',
-            rename : 'pragtical.svg'
+        install_data('resources/icons/quill.png',
+            install_dir : 'share/icons/hicolor/256x256/apps'
         )
-        install_data('resources/linux/dev.pragtical.Pragtical.desktop',
+        install_data('resources/linux/dev.nritter26.Quill.desktop',
             install_dir : 'share/applications'
         )
-        install_data('resources/linux/dev.pragtical.Pragtical.appdata.xml',
+        install_data('resources/linux/dev.nritter26.Quill.appdata.xml',
             install_dir : 'share/metainfo'
+        )
+        install_symlink('quill',
+            pointing_to : 'pragtical',
+            install_dir : pragtical_bindir
         )
     endif
 endif
