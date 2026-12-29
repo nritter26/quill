@@ -26,6 +26,11 @@ static const RenBackend *renbackend_from_name(const char *name) {
   return NULL;
 }
 
+static bool video_driver_is_wayland(void) {
+  const char *driver = SDL_GetCurrentVideoDriver();
+  return driver && SDL_strcmp(driver, "wayland") == 0;
+}
+
 bool renbackend_select(const char *name) {
   const RenBackend *backend = renbackend_from_name(name);
   if (!backend)
@@ -34,11 +39,24 @@ bool renbackend_select(const char *name) {
   return true;
 }
 
+bool renbackend_available(const RenBackend *backend) {
+  if (!backend)
+    return false;
+  if (backend->available && !backend->available())
+    return false;
+  return true;
+}
+
 const RenBackend *renbackend_current(void) {
   if (!current_backend) {
-    const char *name = SDL_getenv("PRAGTICAL_RENDERER");
-    if (!name || name[0] == '\0')
+    const char *requested = SDL_getenv("PRAGTICAL_RENDERER");
+    const char *name = requested;
+    if (!name || name[0] == '\0') {
       name = renbackend_default_name();
+      /* The surface backend has no window framebuffer on Wayland. */
+      if (SDL_strcmp(name, "surface") == 0 && video_driver_is_wayland())
+        name = "sdlrenderer";
+    }
     current_backend = renbackend_from_name(name);
     if (!current_backend) {
       fprintf(stderr,
@@ -49,14 +67,20 @@ const RenBackend *renbackend_current(void) {
       current_backend = renbackend_from_name(renbackend_default_name());
     }
     /* If the selected backend can't initialize (e.g. no usable GPU device),
-    ** fall back to the always-available surface backend instead of aborting
-    ** the process. */
-    if (current_backend && current_backend->available && !current_backend->available()) {
+    ** fall back to another backend instead of aborting the process. */
+    if (current_backend && !renbackend_available(current_backend)) {
       fprintf(stderr,
-        "Renderer backend '%s' is unavailable; falling back to 'surface'\n",
-        current_backend->name
+        "Renderer backend '%s' is unavailable; falling back to '%s'\n",
+        current_backend->name,
+        video_driver_is_wayland() ? "sdlrenderer" : "surface"
       );
-      current_backend = renbackend_surface();
+      const char *fallback = video_driver_is_wayland() ? "sdlrenderer" : "surface";
+      const RenBackend *next = renbackend_from_name(fallback);
+      if (!next || next == current_backend || !renbackend_available(next))
+        next = video_driver_is_wayland() ? renbackend_sdlgpu() : renbackend_sdlrenderer();
+      if (!next || !renbackend_available(next))
+        next = renbackend_surface();
+      current_backend = next;
     }
     if (!current_backend)
       current_backend = renbackend_surface();

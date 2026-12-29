@@ -48,5 +48,6 @@ struct RenBackend {
 const RenBackend *renbackend_current(void);
 const char *renbackend_default_name(void);
 bool renbackend_select(const char *name);
+bool renbackend_available(const RenBackend *backend);
 
 #endif

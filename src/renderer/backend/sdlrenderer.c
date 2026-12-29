@@ -27,13 +27,13 @@ static void sdlrenderer_destroy_texture(SdlRendererWindowData *data) {
   }
 }
 
-static void sdlrenderer_setup_texture(RenWindow *ren, int w, int h) {
+static bool sdlrenderer_setup_texture(RenWindow *ren, int w, int h) {
   SdlRendererWindowData *data = sdlrenderer_window_data(ren);
   if (!data->renderer)
     data->renderer = SDL_CreateRenderer(ren->window, NULL);
   if (!data->renderer) {
     fprintf(stderr, "Error creating SDL renderer: %s\n", SDL_GetError());
-    exit(1);
+    return false;
   }
 
   sdlrenderer_destroy_texture(data);
@@ -46,13 +46,16 @@ static void sdlrenderer_setup_texture(RenWindow *ren, int w, int h) {
   );
   if (!data->texture) {
     fprintf(stderr, "Error creating SDL renderer texture: %s\n", SDL_GetError());
-    exit(1);
+    return false;
   }
+  return true;
 }
 
-static void sdlrenderer_create_surface_and_texture(RenWindow *ren, int w, int h) {
-  if (ren->cache.rensurface.surface)
+static bool sdlrenderer_create_surface_and_texture(RenWindow *ren, int w, int h) {
+  if (ren->cache.rensurface.surface) {
     SDL_DestroySurface(ren->cache.rensurface.surface);
+    ren->cache.rensurface.surface = NULL;
+  }
 
   SDL_PixelFormat format = SDL_GetWindowPixelFormat(ren->window);
   ren->cache.rensurface.surface = SDL_CreateSurface(
@@ -62,17 +65,31 @@ static void sdlrenderer_create_surface_and_texture(RenWindow *ren, int w, int h)
   );
   if (!ren->cache.rensurface.surface) {
     fprintf(stderr, "Error creating SDL renderer surface: %s\n", SDL_GetError());
-    exit(1);
+    return false;
   }
 
-  sdlrenderer_setup_texture(ren, w, h);
+  return sdlrenderer_setup_texture(ren, w, h);
 }
 
 static bool sdlrenderer_init_window(RenWindow *ren) {
   int w, h;
   SDL_GetWindowSizeInPixels(ren->window, &w, &h);
-  sdlrenderer_create_surface_and_texture(ren, w, h);
-  return true;
+  if (sdlrenderer_create_surface_and_texture(ren, w, h))
+    return true;
+
+  if (ren->cache.rensurface.surface) {
+    SDL_DestroySurface(ren->cache.rensurface.surface);
+    ren->cache.rensurface.surface = NULL;
+  }
+  SdlRendererWindowData *data = ren->backend_data;
+  if (data) {
+    sdlrenderer_destroy_texture(data);
+    if (data->renderer)
+      SDL_DestroyRenderer(data->renderer);
+    SDL_free(data);
+    ren->backend_data = NULL;
+  }
+  return false;
 }
 
 static void sdlrenderer_resize_window(RenWindow *ren) {
@@ -81,7 +98,10 @@ static void sdlrenderer_resize_window(RenWindow *ren) {
 
   if (new_w != ren->cache.rensurface.surface->w ||
       new_h != ren->cache.rensurface.surface->h) {
-    sdlrenderer_create_surface_and_texture(ren, new_w, new_h);
+    if (!sdlrenderer_create_surface_and_texture(ren, new_w, new_h)) {
+      fprintf(stderr, "Error resizing SDL renderer window\n");
+      exit(1);
+    }
     renwin_clip_to_surface(ren);
   }
 }

@@ -14,15 +14,29 @@ RenWindow* renwin_create(SDL_Window *win) {
   window_renderer->cache.window_target = true;
   if (window_renderer->cache.backend->init_window &&
       !window_renderer->cache.backend->init_window(window_renderer)) {
+    const RenBackend *failed = window_renderer->cache.backend;
     fprintf(stderr,
-      "Renderer backend '%s' failed to initialize window; falling back to 'surface'\n",
-      window_renderer->cache.backend->name
+      "Renderer backend '%s' failed to initialize window; trying a fallback\n",
+      failed->name
     );
-    renbackend_select("surface");
-    window_renderer->cache.backend = renbackend_current();
-    if (window_renderer->cache.backend->init_window &&
-        !window_renderer->cache.backend->init_window(window_renderer)) {
-      fprintf(stderr, "Renderer backend 'surface' failed to initialize window\n");
+    const char *candidates[] = { "sdlrenderer", "sdlgpu", "surface", NULL };
+    bool initialized = false;
+    for (int i = 0; candidates[i]; i++) {
+      if (SDL_strcmp(candidates[i], failed->name) == 0)
+        continue;
+      if (!renbackend_select(candidates[i]))
+        continue;
+      const RenBackend *next = renbackend_current();
+      if (!next || !renbackend_available(next))
+        continue;
+      window_renderer->cache.backend = next;
+      if (!next->init_window || next->init_window(window_renderer)) {
+        initialized = true;
+        break;
+      }
+    }
+    if (!initialized) {
+      fprintf(stderr, "No renderer backend could initialize the window\n");
       exit(1);
     }
   }
