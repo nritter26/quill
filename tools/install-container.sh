@@ -40,21 +40,15 @@ if [ -n "${DISPLAY:-}" ]; then
   if [ -d /tmp/.X11-unix ]; then
     args+=(-v /tmp/.X11-unix:/tmp/.X11-unix:ro)
   fi
-  if [ -n "${XAUTHORITY:-}" ] && [ -f "$XAUTHORITY" ]; then
-    args+=(-e XAUTHORITY=/tmp/quill-xauthority -v "$XAUTHORITY:/tmp/quill-xauthority:ro")
+  xauthority="${XAUTHORITY:-$HOME/.Xauthority}"
+  if [ -f "$xauthority" ]; then
+    args+=(-e XAUTHORITY=/tmp/quill-xauthority -v "$xauthority:/tmp/quill-xauthority:ro")
   fi
 fi
 
-if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -d "${XDG_RUNTIME_DIR:-}" ]; then
-  sock="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
-  if [ -S "$sock" ]; then
-    args+=(-e "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" -e XDG_RUNTIME_DIR=/tmp/quill-runtime)
-    args+=(-v "$sock:/tmp/quill-runtime/$WAYLAND_DISPLAY")
-  fi
-fi
-
-if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
-  args+=(-v "$XDG_RUNTIME_DIR:/tmp/host-runtime")
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -d "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then
+  args+=(-e "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" -e XDG_RUNTIME_DIR=/tmp/quill-runtime)
+  args+=(-v "$XDG_RUNTIME_DIR:/tmp/quill-runtime")
 fi
 
 args+=(-v "$PWD:/workspace" -w /workspace)
