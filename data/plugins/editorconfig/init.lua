@@ -70,42 +70,48 @@ function editorconfig.load(project_dir)
   return false
 end
 
----Helper to add or substract final new line, it also makes final new line
----visible which pragtical does not.
+---Ensure the document lines match the configured final newline state.
+---Core document lines keep their line endings, so the final newline is the
+---trailing newline of the last line instead of a separate empty line.
 ---@param doc core.doc
 ---@param raw? boolean If true does not register change on undo stack
 ---@return boolean handled_new_line
 local function handle_final_new_line(doc, raw)
   local handled = false
+  local lines = doc.lines
+  local last = #lines
   ---@diagnostic disable-next-line
-  if doc.insert_final_newline then
+  if doc.insert_final_newline == true then
     handled = true
-    if doc.lines[#doc.lines] ~= "\n" then
+    if last > 0 and lines[last]:sub(-1) ~= "\n" then
       if not raw then
-        doc:insert(#doc.lines, math.huge, "\n")
+        doc:insert(last, math.huge, "\n")
       else
-        table.insert(doc.lines, "\n")
+        lines[last] = lines[last] .. "\n"
       end
     end
-  ---@diagnostic disable-next-line
   elseif type(doc.insert_final_newline) == "boolean" then
     handled = true
-    if trimwhitespace.trim_empty_end_lines then
-      trimwhitespace.trim_empty_end_lines(doc, raw)
-    -- TODO: remove this once 2.1.1 is released
-    else
-      for _=#doc.lines, 1, -1 do
-        local l = #doc.lines
-        if l > 1 and doc.lines[l] == "\n" then
-          local current_line = doc:get_selection()
-          if current_line == l then
-            doc:set_selection(l-1, math.huge, l-1, math.huge)
-          end
-          if not raw then
-            doc:remove(l-1, math.huge, l, math.huge)
-          else
-            table.remove(doc.lines, l)
-          end
+    if last > 0 and lines[last]:sub(-1) == "\n" then
+      if last == 1 and lines[last] == "\n" then
+        return handled
+      end
+      if lines[last] == "\n" then
+        local current_line = doc:get_selection()
+        if current_line == last then
+          doc:set_selection(last - 1, math.huge, last - 1, math.huge)
+        end
+        if not raw then
+          doc:remove(last - 1, math.huge, last, math.huge)
+        else
+          table.remove(lines, last)
+        end
+      else
+        local len = #lines[last]
+        if not raw then
+          doc:remove(last, len, last, len + 1)
+        else
+          lines[last] = lines[last]:sub(1, -2)
         end
       end
     end
@@ -419,7 +425,9 @@ local function trim_trailing_whitespace(doc)
   local cline, ccol = doc:get_selection()
   for i = 1, #doc.lines do
     local old_text = doc:get_text(i, 1, i, math.huge)
-    local new_text = old_text:gsub("%s*$", "")
+    local suffix = old_text:sub(-1) == "\n" and "\n" or ""
+    local body = suffix == "\n" and old_text:sub(1, -2) or old_text
+    local new_text = body:gsub("[ \t]+$", "") .. suffix
 
     -- don't remove whitespace which would cause the caret to reposition
     if cline == i and ccol > #new_text then
@@ -442,21 +450,9 @@ function Doc:save(...)
     trim_trailing_whitespace(self)
   end
 
-  local handle_new_line = handle_final_new_line(self)
-
-  -- remove the unnecesary visible \n\n or the disabled \n
-  local lc = #self.lines
-  if handle_new_line then
-    self.lines[lc] = self.lines[lc]:gsub("\n$", "")
-  end
+  handle_final_new_line(self)
 
   doc_save(self, ...)
-
-  -- restore the visible \n\n or disabled \n
-  lc = #self.lines
-  if handle_new_line then
-    self.lines[lc] = self.lines[lc] .. "\n"
-  end
 
   if common.basename(self.abs_filename) == ".editorconfig" then
     -- blindlessly reload related project .editorconfig options

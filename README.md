@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Quill logo" width="180">
+  <img src="resources/icons/quill.png" alt="Quill logo" width="180">
 </p>
 
 # Quill

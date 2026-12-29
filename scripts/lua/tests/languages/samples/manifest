@@ -125,4 +125,5 @@ return {
   { path = "122_zig.zig", name = "Zig", files = "%.zig$" },
   { path = "123_json.json", name = "JSON", files = "%.json$|%.cjson$|%.jsonc$|%.ipynb$" },
   { path = "124_erlang.erl", name = "Erlang", files = "%.erl$|%.hrl$|%.escript$|^escript$|/escript$" },
+  { path = "Dockerfile", name = "Containerfile", files = "^Containerfile$|^Dockerfile$|%.[cC]ontainerfile$|%.[dD]ockerfile$" },
 }

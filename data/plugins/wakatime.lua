@@ -9,7 +9,7 @@ local DocView = require "core.docview"
 local StatusView = require "core.statusview"
 
 config.plugins.wakatime = common.merge({
-  enabled = true,
+  enabled = false,
   cli_path = nil,              -- Optional explicit path to wakatime-cli binary
   api_key = nil,               -- Optional override; otherwise ~/.wakatime.cfg is used
   api_url = nil,               -- Optional custom endpoint (e.g., Hackatime / self-hosted)

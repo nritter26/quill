@@ -55,7 +55,9 @@ function trimwhitespace.trim(doc)
   local cline, ccol = doc:get_selection()
   for i = 1, #doc.lines do
     local old_text = doc:get_text(i, 1, i, math.huge)
-    local new_text = old_text:gsub("%s*$", "")
+    local suffix = old_text:sub(-1) == "\n" and "\n" or ""
+    local body = suffix == "\n" and old_text:sub(1, -2) or old_text
+    local new_text = body:gsub("[ \t]+$", "") .. suffix
 
     -- don't remove whitespace which would cause the caret to reposition
     if cline == i and ccol > #new_text then

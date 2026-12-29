@@ -408,7 +408,7 @@ config.draw_whitespace = false
 ---
 ---Defaults to true.
 ---@type boolean
-config.borderless = true
+config.borderless = false
 
 ---Draws an outline around restored borderless windows on all platforms.
 ---Hidden when maximized or fullscreen. Defaults to true.

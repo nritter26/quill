@@ -130,7 +130,6 @@ local command_line = require("plugins.command-line")
 
 command_line.set_item_name("status:vim")
 command_line.add_status_item()
-command_line.minimal_status_view = true -- only item will show
 
 local function decorate_with_vim(instance)
   local orig_start = instance.start_command
@@ -1592,7 +1591,11 @@ find_match = function(doc, line, col)                  -- match anything
 end
 
 -- m: vim_docview ----------------------------------------------------
+local previous_draw_line_body = DocView.draw_line_body
 function DocView:draw_line_body(line, x, y)
+  if self.wrapped_settings then
+    return previous_draw_line_body(self, line, x, y)
+  end
   -- draw highlight if any selection ends on this line (unchanged)
   local draw_highlight = false
   local hcl = config.highlight_current_line

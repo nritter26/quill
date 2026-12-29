@@ -3134,11 +3134,19 @@ end
 
 command.add(
   function()
-    local dv = get_active_docview()
-    return dv ~= nil, dv and dv.doc or nil
+    local av = core.active_view
+    local ok = av and getmetatable(av) == DocView and av.doc ~= nil
+    return ok, ok and av.doc or nil
   end, {
 
   ["autocomplete:open"] = lsp_complete_with_fallback,
+})
+
+command.add(
+  function()
+    local dv = get_active_docview()
+    return dv ~= nil, dv and dv.doc or nil
+  end, {
 
   ["lsp:complete"] = lsp_complete_with_fallback,
 })

@@ -3,37 +3,38 @@ local common = require "core.common"
 
 local function c(h) return { common.color(h) } end
 
-style.background  = c "#090911"
-style.background2 = c "#06060C"
-style.background3 = c "#151522"
-style.text        = c "#E4E6FF"
+-- UI colors: VS Code Dark+ style chrome.
+style.background  = c "#1e1e1e"
+style.background2 = c "#252526"
+style.background3 = c "#2d2d30"
+style.text        = c "#cccccc"
 style.caret       = c "#2EF2E2"
-style.accent      = c "#2EF2E2"
-style.dim         = c "#8582BC"
-style.divider     = c "#151522"
-style.selection   = c "#3A2470"
-style.line_highlight = c "#151522"
-style.line_number = c "#4E4A8A"
-style.line_number2 = c "#E4E6FF"
+style.accent      = c "#007acc"
+style.dim         = c "#858585"
+style.divider     = c "#2b2b2b"
+style.selection   = c "#094771"
+style.line_highlight = c "#2a2d2e"
+style.line_number = c "#6e7681"
+style.line_number2 = c "#cccccc"
 
-style.scrollbar       = c "#3A2470"
-style.scrollbar2      = c "#FF4FA3"
-style.scrollbar_track = c "#06060C"
+style.scrollbar       = c "#424242"
+style.scrollbar2      = c "#4f4f4f"
+style.scrollbar_track = c "#1e1e1e"
 
-style.good     = c "#4DF59B"
-style.warn     = c "#FF9A52"
-style.error    = c "#FF5563"
-style.modified = c "#2EF2E2"
+style.good     = c "#89d185"
+style.warn     = c "#cca700"
+style.error    = c "#f14c4c"
+style.modified = c "#e2c08d"
 
-style.nagbar      = c "#FF4FA3"
-style.nagbar_text = c "#E4E6FF"
-style.nagbar_dim  = { common.color "rgba(9, 9, 17, 0.60)" }
+style.nagbar      = c "#c72e0f"
+style.nagbar_text = c "#ffffff"
+style.nagbar_dim  = { common.color "rgba(30, 30, 30, 0.60)" }
 
-style.drag_overlay     = { common.color "rgba(46, 242, 226, 0.12)" }
-style.drag_overlay_tab = c "#FF4FA3"
+style.drag_overlay     = { common.color "rgba(0, 122, 204, 0.15)" }
+style.drag_overlay_tab = c "#007acc"
 
-style.search_selection      = c "#C58BFF"
-style.search_selection_text = c "#090911"
+style.search_selection      = c "#094771"
+style.search_selection_text = c "#ffffff"
 
 style.diff_delete            = c "#FF5563"
 style.diff_insert            = c "#4DF59B"
@@ -44,6 +45,7 @@ style.diff_modify_background = { common.color "rgba(255, 228, 92, 0.25)" }
 style.diff_delete_inline     = { common.color "rgba(255, 85, 99, 0.38)" }
 style.diff_insert_inline     = { common.color "rgba(77, 245, 155, 0.38)" }
 
+-- Syntax highlighting palette (kept unchanged).
 local s = style.syntax
 s.normal     = c "#E4E6FF"
 s.symbol     = c "#E4E6FF"

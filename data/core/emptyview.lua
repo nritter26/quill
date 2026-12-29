@@ -252,11 +252,34 @@ function EmptyView:on_scale_change(new_scale, prev_scale)
   end
 end
 
+local logo_images = {}
+local function get_logo_image(size)
+  if not canvas or not canvas.load_image then return nil end
+  local key = tostring(size)
+  local cached = logo_images[key]
+  if cached ~= nil then return cached or nil end
+  local image
+  local path = DATADIR .. "/icons/quill.png"
+  if system.get_file_info(path) then
+    local ok, loaded = pcall(canvas.load_image, path)
+    if ok and loaded then
+      local ok_scale, scaled = pcall(function()
+        return loaded:scaled(size, size, "bilinear")
+      end)
+      image = ok_scale and scaled or loaded
+    end
+  end
+  logo_images[key] = image or false
+  return image
+end
+
 local function draw_text(self, x, y, calc_only)
   local th = style.big_font:get_height()
   local dh = 2 * th + style.padding.y * 2
   local x1, y1 = x, y + (dh / 2) - (th - style.padding.y * 2)
   local xv = x1
+  local logo_size = 72 * SCALE
+  local logo = get_logo_image(logo_size)
 
   if self.version_width > self.title_width then
     self.version = VERSION
@@ -271,21 +294,25 @@ local function draw_text(self, x, y, calc_only)
       x = x + style.padding.x
       renderer.draw_rect(x, y, math.ceil(1 * SCALE), dh, style.dim)
       x = x + style.padding.x
-      renderer.draw_text(icon_huge_font, "5", x, y, style.background2)
     else
-      x = x + (self.size.x / 2) - (icon_huge_font:get_width("9") / 2) - style.padding.x
+      x = x + (self.size.x / 2) - (logo_size / 2) - style.padding.x
     end
 
-    renderer.draw_text(icon_huge_font, "5", x, y, style.background2)
-    renderer.draw_text(icon_huge_font, "6", x, y, style.text)
-    renderer.draw_text(icon_huge_font, "7", x, y, style.caret)
-    renderer.draw_text(icon_huge_font, "8", x, y, style.dim)
-    x = renderer.draw_text(icon_huge_font, "9", x, y, style.text)
+    if logo then
+      renderer.draw_canvas(logo, x, y + math.max(0, (dh - logo_size) / 2))
+      x = x + logo_size
+    else
+      renderer.draw_text(icon_huge_font, "5", x, y, style.background2)
+      renderer.draw_text(icon_huge_font, "6", x, y, style.text)
+      renderer.draw_text(icon_huge_font, "7", x, y, style.caret)
+      renderer.draw_text(icon_huge_font, "8", x, y, style.dim)
+      x = renderer.draw_text(icon_huge_font, "9", x, y, style.text)
+    end
   else
     x, y = 0, 0
     x = style.big_font:get_width(self.title)
       + (style.padding.x * 2)
-      + icon_huge_font:get_width("9")
+      + logo_size
   end
 
   return x, dh

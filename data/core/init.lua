@@ -2106,6 +2106,9 @@ function core.run_step()
   local now     = system.get_time()
   local uncapped = config.draw_stats == "uncapped"
   core.frame_start = now
+  if not run_next_frame_time or run_next_frame_time == math.huge then
+    run_next_frame_time = now + 1 / math.max(core.fps or config.fps or 60, 1)
+  end
 
   -- start a new 1s cycle
   if core.frame_start >= cycle_end_time then
@@ -2155,7 +2158,8 @@ function core.run_step()
   else
     -- listen events and perform drawing as needed
     local did_redraw = false
-    if step_requested or not run_next_step or now >= math.min(run_next_step, next_update_time) then
+    if step_requested or now >= math.min(run_next_step or math.huge, next_update_time) then
+      next_update_time = math.huge
       did_redraw    = core.step(run_next_frame_time)
       now           = system.get_time()
       if run_next_step and now >= run_next_step then run_next_step = nil end
@@ -2165,7 +2169,7 @@ function core.run_step()
       -- An update can request a redraw before the next permitted frame.
       -- Otherwise only a view deadline or a coroutine needs another iteration.
       run_next_step = core.redraw and math.max(now, run_next_frame_time)
-        or math.min(run_next_step or math.huge, math.max(run_next_frame_time, next_update_time))
+        or math.min(run_next_step or math.huge, next_update_time)
       wake_at = math.min(run_next_step, now + time_to_wake)
     else -- if we redrew, then make sure we only draw at most FPS/sec
       local elapsed    = now - core.frame_start
