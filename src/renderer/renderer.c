@@ -2901,7 +2901,11 @@ int video_init(void) {
     ** It also enables aero-snap on Windows apparently. */
     SDL_SetHint("SDL_BORDERLESS_RESIZABLE_STYLE", "1");
     SDL_SetHint("SDL_MOUSE_DOUBLE_CLICK_RADIUS", "4");
-    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    /* The software SDL renderer needs a window framebuffer, which Wayland
+    ** does not provide. Let SDL pick an accelerated driver there. */
+    const char *video_driver = SDL_GetCurrentVideoDriver();
+    if (!video_driver || SDL_strcmp(video_driver, "wayland") != 0)
+      SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     ren_inited = 1;
   }
   return 0;
