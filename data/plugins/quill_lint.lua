@@ -23,48 +23,78 @@ local linters = {}
 local function has_binary(name)
   return find_binary(name) ~= nil
 end
+local function add(name)
+  linters[#linters + 1] = name
+end
+
+local python3 = has_binary("python3")
 
 if has_binary("luacheck") then
-  linters[#linters + 1] = "luacheck"
+  add("luacheck")
+elseif python3 then
+  add("lua")
 end
-if has_binary("ruff") or has_binary("flake8") or has_binary("python3") then
-  linters[#linters + 1] = "python"
+
+if has_binary("ruff") or has_binary("flake8") or python3 then
+  add("python")
 end
+
 if has_binary("zig") then
-  linters[#linters + 1] = "zig"
+  add("zig")
 end
+
 if has_binary("cc") or has_binary("gcc") or has_binary("clang") then
-  linters[#linters + 1] = "c"
+  add("c")
 end
+
 if has_binary("c++") or has_binary("g++") or has_binary("clang++") then
-  linters[#linters + 1] = "cpp"
+  add("cpp")
 end
+
 if has_binary("gofmt") then
-  linters[#linters + 1] = "go"
+  add("go")
+elseif python3 then
+  add("go_syntax")
 end
+
 if has_binary("cargo") then
-  linters[#linters + 1] = "rust"
+  add("rust")
+elseif python3 then
+  add("rust_syntax")
 end
+
 if has_binary("node") then
-  linters[#linters + 1] = "javascript"
+  add("javascript")
 end
-if has_binary("eslint") then
-  linters[#linters + 1] = "typescript"
+
+if python3 then
+  add("jsx")
+  add("json")
+  add("css")
+  add("html")
+  add("env")
+  add("markdown")
+  add("toml")
 end
+
+if has_binary("xmllint") or python3 then
+  add("xml")
+end
+
 if has_binary("shellcheck") or has_binary("bash") then
-  linters[#linters + 1] = "shellcheck"
+  add("shellcheck")
 end
-if has_binary("sqlfluff") then
-  linters[#linters + 1] = "sql"
+
+if has_binary("sqlfluff") or python3 then
+  add("sql")
 end
-if has_binary("yamllint") then
-  linters[#linters + 1] = "yaml"
+
+if has_binary("yamllint") or python3 then
+  add("yaml")
 end
-if has_binary("python3") then
-  linters[#linters + 1] = "toml"
-end
-if has_binary("hadolint") then
-  linters[#linters + 1] = "dockerfile"
+
+if has_binary("hadolint") or python3 then
+  add("dockerfile")
 end
 
 if #linters > 0 then
