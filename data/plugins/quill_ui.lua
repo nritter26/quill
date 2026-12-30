@@ -1,4 +1,4 @@
--- mod-version:3 priority: 99
+-- mod-version:3 priority: 103
 -- Module: quill_ui
 -- Description: VS Code-like flat dark UI for Quill.
 -- All changes are Lua overrides. No upstream core files are edited.
