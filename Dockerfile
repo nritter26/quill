@@ -9,6 +9,7 @@ RUN apt-get update \
       build-essential \
       ca-certificates \
       cmake \
+      curl \
       git \
       meson \
       ninja-build \
