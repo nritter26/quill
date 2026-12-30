@@ -191,7 +191,7 @@ function lint.add_message(filename, line, column, kind, message, rail, source)
 end
 
 
-local function process_line(doc, linter, line, context)
+local function process_line(doc, linter, line, context, source)
   local file = core.project_absolute_path(doc.filename)
 
   local had_messages = false
@@ -206,14 +206,14 @@ local function process_line(doc, linter, line, context)
   for rawfile, lineno, columnno, kind, message, rail in iterator do
     assert(type(rawfile) == "string")
     local absfile = core.project_absolute_path(rawfile)
-    if absfile == file then -- TODO: support project-wide errors
+    if absfile == file and lint.messages[absfile] == context._messages then
       assert(type(lineno) == "number")
       assert(type(columnno) == "number")
       assert(type(kind) == "string")
       assert(type(message) == "string")
       assert(rail == nil or type(rail) == "number")
 
-      lint.add_message(absfile, lineno, columnno, kind, message, rail)
+      lint.add_message(absfile, lineno, columnno, kind, message, rail, source)
       core.redraw = true
     end
   end
@@ -256,12 +256,24 @@ function lint.check(doc)
   doc.__lintplus = {
     rail_count = 0,
   }
---   clear_messages(linter)
+  -- Keep diagnostics from the LSP plugin when a linter runs on the same file.
+  local previous = lint.messages[filename]
+  local kept_lines = {}
+  if previous then
+    for line_number, msgs in pairs(previous.lines) do
+      local kept = {}
+      for _, msg in ipairs(msgs) do
+        if msg.source == "lsp" then kept[#kept + 1] = msg end
+      end
+      if #kept > 0 then kept_lines[line_number] = kept end
+    end
+  end
   lint.messages[filename] = {
     context = context,
-    lines = {},
+    lines = kept_lines,
     rails = {},
   }
+  context._messages = lint.messages[filename]
 
   local function report_error(msg)
     core.log_quiet(
@@ -279,7 +291,7 @@ function lint.check(doc)
     -- poll the process for lines of output
     while true do
       local exit, code, errmsg = process:poll(function (line)
-        process_line(doc, linter, line, context)
+        process_line(doc, linter, line, context, linter_name)
       end)
       if exit ~= nil then
         -- If linter exited with exit code non 0 or 1 log it
@@ -494,18 +506,18 @@ local function get_gutter_rail_x(dv, index)
 end
 
 
-local function get_message_group_color(messages)
-  if style.lint ~= nil then
-    return style.lint[messages[1].kind]
-  else
-    local default_colors = {
-      info = style.syntax["normal"],
-      hint = style.syntax["function"],
-      warning = style.syntax["number"],
-      error = style.syntax["keyword2"]
-    }
-    return default_colors[messages[1].kind]
+local function get_message_group_color(messages, kind)
+  kind = kind or messages[1].kind
+  if style.lint ~= nil and style.lint[kind] ~= nil then
+    return style.lint[kind]
   end
+  local default_colors = {
+    info = style.syntax["normal"],
+    hint = style.syntax["function"],
+    warning = style.syntax["number"],
+    error = style.syntax["keyword2"]
+  }
+  return default_colors[kind] or style.syntax["normal"]
 end
 
 local function get_underline_y(dv, line)
@@ -620,23 +632,55 @@ local function get_or_default(t, index, default)
   end
 end
 
+local function get_line_messages(dv, line)
+  if not dv.doc.filename or dv.doc.__lintplus == nil then return nil end
+  local file_messages = lint.messages[core.project_absolute_path(dv.doc.filename)]
+  if file_messages == nil then return nil end
+  return file_messages.lines[line]
+end
+
+local function top_message_kind(messages)
+  local kind = messages[1].kind
+  for i = 2, #messages do
+    local candidate = messages[i].kind
+    if (kind_priority[candidate] or 0) > (kind_priority[kind] or 0) then
+      kind = candidate
+    end
+  end
+  return kind
+end
+
+local DocView_draw_line_gutter = DocView.draw_line_gutter
+function DocView:draw_line_gutter(line, x, y, width)
+  local messages = get_line_messages(self, line)
+  if messages then
+    local kind = top_message_kind(messages)
+    if kind == "error" or kind == "warning" then
+      local color = get_message_group_color(messages, kind)
+      if color ~= nil then
+        local alpha = kind == "error" and 36 or 18
+        renderer.draw_rect(
+          self.position.x, y, self.size.x, self:get_line_height(),
+          { color[1], color[2], color[3], alpha }
+        )
+      end
+    end
+  end
+  return DocView_draw_line_gutter(self, line, x, y, width)
+end
+
 local DocView_draw_line_text = DocView.draw_line_text
 function DocView:draw_line_text(idx, x, y)
   local line_height = DocView_draw_line_text(self, idx, x, y)
 
-  local lp = self.doc.__lintplus
-  if lp == nil then return line_height end
-
-  local yy = get_underline_y(self, idx)
-  local file_messages = lint.messages[core.project_absolute_path(self.doc.filename)]
-  if file_messages == nil then return line_height end
-  local messages = file_messages.lines[idx]
+  local messages = get_line_messages(self, idx)
   if messages == nil then return line_height end
 
+  local yy = get_underline_y(self, idx)
   local underline_start = messages[1].column
 
   local font = self:get_font()
-  local underline_color = get_message_group_color(messages)
+  local underline_color = get_message_group_color(messages, top_message_kind(messages))
   local line = self.doc.lines[idx]
   local line_left = line:sub(1, underline_start - 1)
   local line_right = line:sub(underline_start, -2)

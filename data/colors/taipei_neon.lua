@@ -45,6 +45,13 @@ style.diff_modify_background = { common.color "rgba(255, 228, 92, 0.25)" }
 style.diff_delete_inline     = { common.color "rgba(255, 85, 99, 0.38)" }
 style.diff_insert_inline     = { common.color "rgba(77, 245, 155, 0.38)" }
 
+style.lint = {
+  info    = c "#75beff",
+  hint    = c "#89d185",
+  warning = c "#cca700",
+  error   = c "#f14c4c",
+}
+
 -- Syntax highlighting palette (kept unchanged).
 local s = style.syntax
 s.normal     = c "#E4E6FF"
