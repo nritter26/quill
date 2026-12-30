@@ -100,6 +100,12 @@ echo "Building Quill..."
 meson setup "$TMP/build" "$SRC" \
   --wrap-mode=default \
   -Dbuildtype=release \
+  -Dnet=false \
+  -Dextra_colors=false \
+  -Dextra_languages=false \
+  -Dppm=false \
+  -Drepl_history=false \
+  -Dlutf8_jit=disabled \
   --prefix="$PREFIX"
 ninja -C "$TMP/build"
 meson install -C "$TMP/build"

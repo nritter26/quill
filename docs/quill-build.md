@@ -36,6 +36,17 @@ The `--wrap-mode=default` flag lets Meson use system libraries first and
 download a bundled copy only when a library is missing. `git` is needed for the
 bundled wraps.
 
+The Ubuntu installer, the Dockerfile and the Nix package build a lighter
+release with these options:
+
+```
+-Dnet=false -Dextra_colors=false -Dextra_languages=false \
+  -Dppm=false -Drepl_history=false -Dlutf8_jit=disabled
+```
+
+Add them to a development build if you want the same setup. The bundled
+language plugins, Taipei Neon colours and lint+ linters stay installed.
+
 ## NixOS
 
 The repository has a `flake.nix` with a package and a NixOS module. Build or run

@@ -26,7 +26,14 @@ RUN apt-get update \
 WORKDIR /src
 COPY . .
 
-RUN meson setup build --wrap-mode=default -Dbuildtype=release -Dprefix=/opt/quill \
+RUN meson setup build --wrap-mode=default -Dbuildtype=release \
+      -Dnet=false \
+      -Dextra_colors=false \
+      -Dextra_languages=false \
+      -Dppm=false \
+      -Drepl_history=false \
+      -Dlutf8_jit=disabled \
+      --prefix=/opt/quill \
  && ninja -C build \
  && ninja -C build install
 
