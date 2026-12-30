@@ -240,7 +240,6 @@ local function handle_input(key)
      and not vim.prefix[pending:sub(1, 1)]
      or #pending > 2
   then
-    vim.echo("!!!smoothness filter!!!")
     pending = ""
     reset_state()
     return true
@@ -1356,6 +1355,13 @@ vim.normal_keys = {
   end,
   ["i"] = function()
     vim.set_mode("insert")
+  end,
+  ["K"] = function()
+    if command.is_valid("lsp:show-symbol-info") then
+      command.perform("lsp:show-symbol-info")
+    else
+      vim.echo("LSP hover is not available")
+    end
   end,
   ["v"] = function()
     vim.set_mode("visual")
