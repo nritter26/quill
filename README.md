@@ -5,17 +5,31 @@
 # Quill
 
 Quill is a light, mouse-friendly code editor for Linux. It is a fork of
-[Pragtical](https://pragtical.dev) with its own plugins, colours and defaults.
+[Pragtical](https://pragtical.dev) with its own logo, plugins, colours and
+defaults.
 
+- New Quill logo and app icon for Linux, Windows and macOS
 - VS Code Dark+-style dark UI with a Taipei Neon syntax palette
 - Native system title bar, flat tabs, sidebar and blue status bar
 - JetBrains Mono Nerd Font and Papirus file icons
-- Kickstart-style keys with `Space` as leader
-- Bundled LSP, formatters, lintplus, snippets, flash jump and language support
+- Kickstart-style keys with `Space` as leader, plus Vim mode
+- LSP hover on `K` in Vim normal mode
+- Bundled LSP, formatters, lint+, snippets, flash jump and language support
+- Automatic lint+ checks on open and save with red error rows
+- Built-in fallback linters for all bundled languages, with stronger tools
+  from `PATH` when available
 - X11 and Wayland support
 - Git stays in the terminal
 
 See [pragtical-ide-spec.md](pragtical-ide-spec.md) for the full spec and plan.
+
+## Lightweight release
+
+The Ubuntu installer, Docker image and Nix package build a lightweight
+release. They turn off the optional network API, extra colour and language
+packs, the plugin manager and REPL history. Quill keeps the bundled language
+plugins, Taipei Neon theme, LSP support and linters. See
+[docs/quill-build.md](docs/quill-build.md) for the exact build options.
 
 ## Install on Ubuntu
 
@@ -27,9 +41,10 @@ curl -fsSL https://raw.githubusercontent.com/nritter26/quill/master/tools/instal
 quill file.txt
 ```
 
-The script installs the build packages with `apt-get` when needed, then installs
-Quill to `~/.local/quill` with the `quill` command in `~/.local/bin`, plus a
-desktop entry and icon. Add `~/.local/bin` to `PATH` if it is not there already.
+The script installs the build packages with `apt-get` when needed, builds the
+lightweight release, then installs Quill to `~/.local/quill` with the `quill`
+command in `~/.local/bin`, plus a desktop entry and icon. Add `~/.local/bin` to
+`PATH` if it is not there already.
 
 Options:
 
@@ -62,8 +77,9 @@ Add Quill to your flake configuration:
 }
 ```
 
-Then run `sudo nixos-rebuild switch`. This installs `quill` and its desktop
-entry and icon.
+Then run `sudo nixos-rebuild switch`. This installs `quill`, its desktop entry
+and its icon. The Nix package uses system libraries and the same lightweight
+options as the Ubuntu installer.
 
 You can also add the package without the module:
 
