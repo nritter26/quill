@@ -63,7 +63,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   meta = {
-    description = "Light code editor with a dark neon Finder-style UI";
+    description = "Light, mouse-friendly code editor with a VS Code Dark+ style UI";
     homepage = "https://github.com/nritter26/quill";
     license = lib.licenses.mit;
     mainProgram = "quill";

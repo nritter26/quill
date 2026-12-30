@@ -133,5 +133,7 @@ dependency notes.
 
 ## Backend tools
 
-Language servers, formatters and linters come from `PATH`. See
-[docs/quill-tools.md](docs/quill-tools.md) for install commands.
+Language servers, formatters and linters come from `PATH`. Quill runs
+bundled lint+ linters automatically on open and save, with the tools in
+`PATH` used when available. See [docs/quill-tools.md](docs/quill-tools.md)
+for install commands.

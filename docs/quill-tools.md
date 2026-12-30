@@ -38,16 +38,26 @@ plugin-manager default path.
 
 ## Linters (lintplus)
 
-| Language | Linter | Ubuntu | NixOS |
-|---|---|---|---|
-| Go | `golangci-lint` | `go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest` | `golangci-lint` |
-| Python | `ruff` | see above | `ruff` |
-| C | `clang-tidy` | `apt install clang-tidy` | `clang-tools` |
-| Bash | `shellcheck` | `apt install shellcheck` | `shellcheck` |
-| SQL | `sqlfluff` | `pip install sqlfluff` | `sqlfluff` |
-| Dockerfile | `hadolint` | `apt install hadolint` or GitHub release | `hadolint` |
-| YAML | `yamllint` | `pip install yamllint` | `yamllint` |
-| TOML | `taplo` | see above | `taplo` |
+Quill loads lint+ linters automatically when a file opens or saves. Each
+language has a built-in fallback, and stronger tools on `PATH` are used
+when they are installed.
+
+| Language | Default linter | Optional tool |
+|---|---|---|
+| C / C++ | `cc` / `c++` `-fsyntax-only` | `clang-tidy` |
+| Go | `gofmt -e` | `golangci-lint`, `gopls` diagnostics |
+| Zig | `zig ast-check` | |
+| Python | `ruff`, `flake8`, or `python3` syntax check | `ruff` |
+| Bash | `shellcheck`, or `bash -n` | `shellcheck` |
+| JavaScript | `node --check` | |
+| JSON / TOML / YAML / SQL | Python fallbacks (`json`, `tomllib`, PyYAML, SQLite) | `yamllint`, `sqlfluff` |
+| Lua | `luacheck`, or Python block checker | `luacheck` |
+| Rust | `cargo clippy` JSON, or Python block checker | `cargo` + `clippy` |
+| TypeScript / TSX / JSX / CSS / HTML / XML / env / Markdown | Python / `xmllint` fallbacks | |
+| Containerfile | `hadolint`, or Python fallback | `hadolint` |
+
+Install `shellcheck`, `luacheck`, `yamllint`, `sqlfluff`, `hadolint` and
+`golangci-lint` on Ubuntu or NixOS to get the stronger checks.
 
 ## Terminal tools
 
